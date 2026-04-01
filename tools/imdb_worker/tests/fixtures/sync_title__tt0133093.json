@@ -1,0 +1,89 @@
+{
+  "data": {
+    "title": {
+      "id": "tt0133093",
+      "titleText": {
+        "text": "The Matrix"
+      },
+      "originalTitleText": {
+        "text": "The Matrix"
+      },
+      "titleType": {
+        "text": "movie",
+        "id": "movie"
+      },
+      "releaseYear": {
+        "year": 1999,
+        "endYear": null
+      },
+      "releaseDate": {
+        "day": 31,
+        "month": 3,
+        "year": 1999
+      },
+      "runtime": {
+        "seconds": 8160
+      },
+      "ratingsSummary": {
+        "aggregateRating": 8.7,
+        "voteCount": 2100000
+      },
+      "reviews": {
+        "total": 128
+      },
+      "genres": {
+        "genres": [
+          {
+            "text": "Action",
+            "id": "Action"
+          },
+          {
+            "text": "Sci-Fi",
+            "id": "Sci-Fi"
+          }
+        ]
+      },
+      "plot": {
+        "plotText": {
+          "plainText": "A hacker learns the truth about reality."
+        }
+      },
+      "primaryImage": {
+        "url": "https://example.test/matrix.jpg",
+        "width": 1000,
+        "height": 1500,
+        "caption": {
+          "plainText": "The Matrix poster"
+        }
+      },
+      "certificate": {
+        "rating": "R"
+      },
+      "spokenLanguages": {
+        "spokenLanguages": [
+          {
+            "text": "English",
+            "id": "en"
+          }
+        ]
+      },
+      "countriesOfOrigin": {
+        "countries": [
+          {
+            "text": "United States",
+            "id": "US"
+          }
+        ]
+      },
+      "productionStatus": {
+        "currentProductionStage": {
+          "text": "Released",
+          "id": "released"
+        }
+      },
+      "latestTrailer": {
+        "id": "vi0001"
+      }
+    }
+  }
+}

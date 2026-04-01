@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Page
+    x:Class="ImdbAiDesktop.Pages.DashboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+    <Page.Resources>
+        <Style x:Key="MetricIconBadgeStyle" TargetType="Border">
+            <Setter Property="Width" Value="60" />
+            <Setter Property="Height" Value="60" />
+            <Setter Property="Padding" Value="14" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Background" Value="{ThemeResource LayerFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </Page.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Visible">
+        <StackPanel Padding="24" Spacing="20">
+            <InfoBar x:Name="StatusBar" IsClosable="True" IsOpen="False" Severity="Informational" />
+
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel MaxWidth="760" Spacing="6">
+                    <TextBlock x:Name="HeroTitleText" Style="{StaticResource HeroTitleStyle}" Text="IMDb Workspace" />
+                    <TextBlock x:Name="HeroDescriptionText" Style="{StaticResource MutedTextStyle}" Text="Sync charts, import curated lists, and keep the local research library fresh." />
+                </StackPanel>
+                <ProgressRing Grid.Column="1" IsActive="{Binding IsBusy}" />
+            </Grid>
+
+            <CommandBar DefaultLabelPosition="Right">
+                <AppBarButton x:Name="SyncTopChartButton" AccessKey="T" AutomationProperties.Name="Sync top 25 chart" Click="SyncTopChart_Click" Icon="Download" Label="Sync Top 25">
+                    <AppBarButton.KeyboardAccelerators>
+                        <KeyboardAccelerator Modifiers="Control" Key="T" />
+                    </AppBarButton.KeyboardAccelerators>
+                </AppBarButton>
+                <AppBarButton x:Name="SyncPopularButton" AccessKey="P" AutomationProperties.Name="Sync most popular chart" Click="SyncPopular_Click" Icon="World" Label="Sync Popular" />
+                <AppBarButton x:Name="RefreshButton" AccessKey="R" AutomationProperties.Name="Refresh dashboard" Click="Refresh_Click" Icon="Refresh" Label="Refresh">
+                    <AppBarButton.KeyboardAccelerators>
+                        <KeyboardAccelerator Modifiers="Control" Key="R" />
+                    </AppBarButton.KeyboardAccelerators>
+                </AppBarButton>
+            </CommandBar>
+
+            <Border Style="{StaticResource SectionCardStyle}">
+                <Grid x:Name="QuickListLayoutGrid" ColumnSpacing="16" RowSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="QuickListTitleText" Style="{StaticResource SectionTitleStyle}" Text="Quick List Sync" />
+                        <TextBlock x:Name="QuickListDescriptionText" Style="{StaticResource MutedTextStyle}" Text="Pull an IMDb list directly into the local library with metadata, list order, and ready-to-search titles." />
+                        <TextBox
+                            x:Name="ListIdTextBox"
+                            AutomationProperties.Name="IMDb list identifier"
+                            PlaceholderText="IMDb list id, e.g. ls039852437"
+                            Text="{Binding ListIdInput, Mode=TwoWay}" />
+                        <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding LastSyncSummary}" />
+                    </StackPanel>
+                    <Button
+                        x:Name="SyncListButton"
+                        Grid.Column="1"
+                        AccessKey="L"
+                        AutomationProperties.Name="Sync IMDb list"
+                        Click="SyncList_Click"
+                        Content="Sync List"
+                        Style="{StaticResource AccentButtonStyle}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <Grid x:Name="MetricsGrid" ColumnSpacing="16" RowSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border x:Name="TitlesCard" Grid.Row="0" Grid.Column="0" Style="{StaticResource MetricCardStyle}">
+                    <Grid ColumnSpacing="18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource MetricIconBadgeStyle}">
+                            <Viewbox Stretch="Uniform">
+                                <SymbolIcon Symbol="Library" />
+                            </Viewbox>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock x:Name="TitlesCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Titles" />
+                            <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding TitleCountDisplay}" />
+                            <TextBlock x:Name="TitlesDescriptionText" Style="{StaticResource MutedTextStyle}" Text="Imported titles ready for local search." />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border x:Name="ReviewsCard" Grid.Row="0" Grid.Column="1" Style="{StaticResource MetricCardStyle}">
+                    <Grid ColumnSpacing="18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource MetricIconBadgeStyle}">
+                            <Viewbox Stretch="Uniform">
+                                <SymbolIcon Symbol="Comment" />
+                            </Viewbox>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock x:Name="ReviewsCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Reviews" />
+                            <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding ReviewCountDisplay}" />
+                            <TextBlock x:Name="ReviewsDescriptionText" Style="{StaticResource MutedTextStyle}" Text="Imported review text available for ranking and retrieval." />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border x:Name="ChartsCard" Grid.Row="1" Grid.Column="0" Style="{StaticResource MetricCardStyle}">
+                    <Grid ColumnSpacing="18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource MetricIconBadgeStyle}">
+                            <Viewbox Stretch="Uniform">
+                                <SymbolIcon Symbol="Sort" />
+                            </Viewbox>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock x:Name="ChartsCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Charts" />
+                            <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding ChartCountDisplay}" />
+                            <TextBlock x:Name="ChartsDescriptionText" Style="{StaticResource MutedTextStyle}" Text="Live IMDb chart memberships tracked locally." />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border x:Name="ListsCard" Grid.Row="1" Grid.Column="1" Style="{StaticResource MetricCardStyle}">
+                    <Grid ColumnSpacing="18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource MetricIconBadgeStyle}">
+                            <Viewbox Stretch="Uniform">
+                                <SymbolIcon Symbol="List" />
+                            </Viewbox>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock x:Name="ListsCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Lists" />
+                            <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding ListCountDisplay}" />
+                            <TextBlock x:Name="ListsDescriptionText" Style="{StaticResource MutedTextStyle}" Text="Curated IMDb lists imported with ordering preserved." />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Border Style="{StaticResource SectionCardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock x:Name="RecentJobsTitleText" Style="{StaticResource SectionTitleStyle}" Text="Recent Jobs" />
+                    <ItemsRepeater x:Name="RecentJobsRepeater" AutomationProperties.Name="Recent jobs" ItemsSource="{Binding RecentJobs}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Orientation="Vertical" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,0,12" Style="{StaticResource ListItemCardStyle}">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" FontWeight="SemiBold" Text="{Binding Command}" TextWrapping="WrapWholeWords" />
+                                        <TextBlock Grid.Column="1" Style="{StaticResource MutedTextStyle}" Text="{Binding StatusText}" />
+                                        <TextBlock Grid.Column="2" Style="{StaticResource MutedTextStyle}" Text="{Binding ProcessedCountText}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

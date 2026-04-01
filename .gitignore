@@ -1,0 +1,47 @@
+# Build outputs
+bin/
+obj/
+AppPackages/
+artifacts/
+
+# Visual Studio / WinUI
+.vs/
+TestResults/
+Generated Files/
+
+# Local app data
+portable-data/
+.portable
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# Logs and diagnostics
+*.log
+*.tmp
+*.bak
+run.err.log
+run.out.log
+build-diag.txt
+build-diag.log
+build-latest.log
+dotnet-test.log
+python-test.log
+smoke-test.log
+
+# Python worker caches / environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.venv/
+.venv-build/
+*.egg-info/
+dist/
+build/
+*.spec
+
+# OS/editor noise
+Thumbs.db
+Desktop.ini

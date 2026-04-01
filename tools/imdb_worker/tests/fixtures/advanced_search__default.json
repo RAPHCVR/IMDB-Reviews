@@ -1,0 +1,84 @@
+{
+  "data": {
+    "advancedTitleSearch": {
+      "edges": [
+        {
+          "node": {
+            "title": {
+              "id": "tt0133093",
+              "titleText": {
+                "text": "The Matrix"
+              },
+              "titleType": {
+                "text": "movie"
+              },
+              "releaseYear": {
+                "year": 1999
+              },
+              "ratingsSummary": {
+                "aggregateRating": 8.7,
+                "voteCount": 2100000
+              },
+              "genres": {
+                "genres": [
+                  {
+                    "text": "Action"
+                  },
+                  {
+                    "text": "Sci-Fi"
+                  }
+                ]
+              },
+              "plot": {
+                "plotText": {
+                  "plainText": "A hacker learns the truth about reality."
+                }
+              },
+              "primaryImage": {
+                "url": "https://example.test/matrix.jpg"
+              }
+            }
+          }
+        },
+        {
+          "node": {
+            "title": {
+              "id": "tt0105435",
+              "titleText": {
+                "text": "Sneakers"
+              },
+              "titleType": {
+                "text": "movie"
+              },
+              "releaseYear": {
+                "year": 1992
+              },
+              "ratingsSummary": {
+                "aggregateRating": 7.1,
+                "voteCount": 85000
+              },
+              "genres": {
+                "genres": [
+                  {
+                    "text": "Crime"
+                  },
+                  {
+                    "text": "Drama"
+                  }
+                ]
+              },
+              "plot": {
+                "plotText": {
+                  "plainText": "A security expert gets pulled into a conspiracy."
+                }
+              },
+              "primaryImage": {
+                "url": "https://example.test/sneakers.jpg"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

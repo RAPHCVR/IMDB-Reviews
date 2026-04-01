@@ -1,0 +1,826 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Page
+    x:Class="ImdbAiDesktop.Pages.TitleDetailsPage"
+    x:Name="RootPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:ImdbAiDesktop.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:ImdbAiDesktop.Core.Models"
+    xmlns:viewModels="using:ImdbAiDesktop.ViewModels"
+    mc:Ignorable="d">
+    <Page.Resources>
+        <Style x:Key="StretchListViewNoPaddingStyle" BasedOn="{StaticResource RoundedCardListViewItemStyle}" TargetType="ListViewItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+    </Page.Resources>
+
+    <Grid Background="Transparent">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Padding="24,24,24,12" Spacing="16">
+            <InfoBar
+                x:Name="StatusBar"
+                IsClosable="True"
+                IsOpen="False"
+                Severity="Informational" />
+
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel MaxWidth="860" Spacing="6">
+                    <TextBlock Style="{StaticResource HeroTitleStyle}" Text="{Binding Title}" />
+                    <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding Subtitle}" TextWrapping="WrapWholeWords" />
+                </StackPanel>
+                <ProgressRing Grid.Column="1" IsActive="{Binding IsBusy}" />
+            </Grid>
+
+            <CommandBar DefaultLabelPosition="Right">
+                <AppBarButton
+                    x:Name="BackButton"
+                    AccessKey="B"
+                    AutomationProperties.Name="Go back to library results"
+                    Click="Back_Click"
+                    Icon="Back"
+                    Label="Back" />
+                <AppBarButton
+                    x:Name="OpenImdbButton"
+                    AccessKey="I"
+                    AutomationProperties.Name="Open the current title on IMDb"
+                    Click="OpenImdb_Click"
+                    Icon="World"
+                    IsEnabled="{Binding HasDetails}"
+                    Label="Open IMDb" />
+                <AppBarButton
+                    x:Name="RefreshTitleButton"
+                    AccessKey="T"
+                    AutomationProperties.Name="Refresh title details"
+                    Click="RefreshTitle_Click"
+                    Icon="Refresh"
+                    Label="Refresh Title" />
+                <AppBarButton
+                    x:Name="DeleteLocalDataButton"
+                    AccessKey="L"
+                    AutomationProperties.Name="Delete local title data"
+                    Click="DeleteLocalData_Click"
+                    Icon="Delete"
+                    IsEnabled="{Binding HasDetails}"
+                    Label="Delete local data" />
+                <AppBarElementContainer>
+                    <SplitButton
+                        x:Name="RefreshReviewsSplitButton"
+                        AccessKey="V"
+                        AutomationProperties.Name="Refresh imported reviews"
+                        Click="RefreshReviews_Click">
+                        <SplitButton.Content>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <SymbolIcon Symbol="Comment" />
+                                <TextBlock x:Name="RefreshReviewsLabelText" Text="Refresh reviews" />
+                            </StackPanel>
+                        </SplitButton.Content>
+                        <SplitButton.Flyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem x:Name="RefreshReviewsQuickMenuItem" Click="RefreshReviewsQuick_Click" Text="Quick refresh" />
+                                <MenuFlyoutItem x:Name="RefreshReviewsDeepMenuItem" Click="RefreshReviewsDeep_Click" Text="Deep review import" />
+                                <MenuFlyoutItem x:Name="ContinueHelpfulImportMenuItem" Click="ContinueHelpfulImport_Click" Text="Continue helpful sample" />
+                                <MenuFlyoutItem x:Name="ImportAllReviewsMenuItem" Click="ImportAllReviews_Click" Text="Import full IMDb corpus" />
+                            </MenuFlyout>
+                        </SplitButton.Flyout>
+                    </SplitButton>
+                </AppBarElementContainer>
+            </CommandBar>
+        </StackPanel>
+
+        <Grid
+            x:Name="DetailsWorkspaceGrid"
+            Grid.Row="1"
+            Margin="24,0,24,24"
+            ColumnSpacing="16"
+            RowSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="420" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border
+                x:Name="OverviewPane"
+                Grid.Row="0"
+                Grid.Column="0"
+                Style="{StaticResource SectionCardStyle}">
+                <ScrollViewer Padding="0,0,12,0" VerticalScrollBarVisibility="Visible">
+                    <StackPanel Spacing="18">
+                        <Grid
+                            x:Name="OverviewHeaderGrid"
+                            ColumnSpacing="12"
+                            RowSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Name="OverviewTitleText" Style="{StaticResource SectionTitleStyle}" Text="Overview" />
+                                <TextBlock
+                                    x:Name="OverviewDescriptionText"
+                                    Style="{StaticResource MutedTextStyle}"
+                                    Text="One place to read the core metadata, the vote signal, and the local review sample before asking questions."
+                                    TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+                            <Button
+                                x:Name="OverviewHelpButton"
+                                Grid.Column="1"
+                                AutomationProperties.Name="Open title overview help"
+                                Click="OverviewHelpButton_Click"
+                                Content="How to read this"
+                                HorizontalAlignment="Right"
+                                Margin="0" />
+                        </Grid>
+
+                        <TeachingTip
+                            x:Name="OverviewHelpTip"
+                            ActionButtonContent="Got it"
+                            ActionButtonClick="OverviewHelpTip_ActionButtonClick"
+                            CloseButtonContent="Close"
+                            IsLightDismissEnabled="True"
+                            PreferredPlacement="BottomRight"
+                            Subtitle="Use the IMDb rating and vote volume as the audience signal, then compare that with the imported written reviews before drawing conclusions."
+                            Target="{x:Bind OverviewHelpButton}"
+                            Title="Overview guidance" />
+
+                        <Border Style="{StaticResource InsetCardStyle}">
+                            <StackPanel Spacing="8">
+                                <TextBlock x:Name="RatingSnapshotCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Rating intelligence snapshot" />
+                                <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding RatingIntelSummary}" TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            x:Name="PosterPanel"
+                            Width="220"
+                            MinHeight="320"
+                            HorizontalAlignment="Center"
+                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="18">
+                            <Grid>
+                                <Image Source="{Binding Details.Summary.ImageUrl}" Stretch="UniformToFill" />
+                            </Grid>
+                        </Border>
+
+                        <Grid
+                            x:Name="OverviewMetricsGrid"
+                            ColumnSpacing="12"
+                            RowSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Border
+                                x:Name="RatingCard"
+                                Grid.Column="0"
+                                Style="{StaticResource MetricCardStyle}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock x:Name="RatingCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="IMDb rating" />
+                                    <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding RatingDisplayText}" />
+                                    <TextBlock x:Name="RatingDescriptionText" Style="{StaticResource MutedTextStyle}" Text="Aggregate audience score" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border
+                                x:Name="VotesCard"
+                                Grid.Column="1"
+                                Style="{StaticResource MetricCardStyle}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock x:Name="VoteCountCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Vote count" />
+                                    <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding VoteCountDisplayText}" />
+                                    <TextBlock x:Name="VoteCountDescriptionText" Style="{StaticResource MutedTextStyle}" Text="Audience sample size" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border
+                                x:Name="ReviewsCountCard"
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Style="{StaticResource MetricCardStyle}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock x:Name="OverviewReviewCoverageCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Review coverage" />
+                                    <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding ReviewCoverageDisplayText}" />
+                                    <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding ReviewCoverageSummaryText}" TextWrapping="WrapWholeWords" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border
+                                x:Name="ReviewAverageCard"
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Style="{StaticResource MetricCardStyle}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock x:Name="OverviewReviewAverageCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Avg review score" />
+                                    <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding ImportedReviewAverageDisplayText}" />
+                                    <TextBlock x:Name="OverviewReviewAverageDescriptionText" Style="{StaticResource MutedTextStyle}" Text="Average of imported author ratings" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border
+                                x:Name="HelpfulnessCard"
+                                Grid.Row="2"
+                                Grid.Column="0"
+                                Style="{StaticResource MetricCardStyle}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock x:Name="OverviewHelpfulVotesCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Helpful votes" />
+                                    <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding ImportedHelpfulnessDisplayText}" />
+                                    <TextBlock x:Name="OverviewHelpfulVotesDescriptionText" Style="{StaticResource MutedTextStyle}" Text="Helpful votes across imported reviews" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border
+                                x:Name="RuntimeCard"
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Style="{StaticResource MetricCardStyle}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock x:Name="RuntimeCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Runtime" />
+                                    <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding RuntimeDisplayText}" />
+                                    <TextBlock x:Name="RuntimeDescriptionText" Style="{StaticResource MutedTextStyle}" Text="Single-title runtime snapshot" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border
+                                x:Name="ReleaseCard"
+                                Grid.Row="3"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="2"
+                                Style="{StaticResource MetricCardStyle}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock x:Name="ReleaseCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Release" />
+                                    <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding ReleaseDisplayText}" />
+                                    <TextBlock x:Name="ReleaseDescriptionText" Style="{StaticResource MutedTextStyle}" Text="Primary release marker used in the local library" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <TextBlock
+                            x:Name="MissingDetailsText"
+                            Visibility="Collapsed"
+                            TextWrapping="WrapWholeWords" />
+
+                        <Border Style="{StaticResource InsetCardStyle}">
+                            <StackPanel Spacing="10">
+                                <TextBlock x:Name="PlotCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Plot" />
+                                <TextBlock Text="{Binding Details.Summary.Plot}" TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding GenresLine}" TextWrapping="WrapWholeWords" />
+                        <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding ChartsLine}" TextWrapping="WrapWholeWords" />
+                        <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding ListsLine}" TextWrapping="WrapWholeWords" />
+                        <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding LanguagesLine}" TextWrapping="WrapWholeWords" />
+                        <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding CountriesLine}" TextWrapping="WrapWholeWords" />
+                        <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding DetailsSyncLine}" />
+                        <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding ReviewsSyncLine}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <Border
+                x:Name="ResearchPane"
+                Grid.Row="0"
+                Grid.Column="1"
+                Style="{StaticResource SectionCardStyle}">
+                    <TabView x:Name="ResearchTabView" IsAddTabButtonVisible="False">
+                    <TabViewItem x:Name="ReviewsTab" Header="Reviews">
+                        <Grid Margin="0,6,0,0" RowSpacing="14">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Spacing="12">
+                                <TextBlock x:Name="ImportedReviewsTitleText" Style="{StaticResource SectionTitleStyle}" Text="Imported reviews" />
+                                <Grid
+                                    x:Name="ReviewToolbarGrid"
+                                    ColumnSpacing="12"
+                                    RowSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition x:Name="ReviewToolbarColumn0" Width="*" />
+                                        <ColumnDefinition x:Name="ReviewToolbarColumn1" Width="180" />
+                                        <ColumnDefinition x:Name="ReviewToolbarColumn2" Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <AutoSuggestBox
+                                        x:Name="ReviewSearchBox"
+                                        Grid.Row="0"
+                                        Grid.Column="0"
+                                        AutomationProperties.Name="Review keyword filter"
+                                        PlaceholderText="Filter imported reviews by keyword"
+                                        QuerySubmitted="ReviewSearchBox_QuerySubmitted"
+                                        Text="{Binding ReviewKeyword, Mode=TwoWay}" />
+                                    <ComboBox
+                                        x:Name="SortBox"
+                                        Grid.Row="0"
+                                        Grid.Column="1"
+                                        AutomationProperties.Name="Review sort order"
+                                        SelectionChanged="SortBox_SelectionChanged">
+                                        <ComboBoxItem Content="Helpful first" />
+                                        <ComboBoxItem Content="Newest first" />
+                                        <ComboBoxItem Content="Highest author rating" />
+                                        <ComboBoxItem Content="Lowest author rating" />
+                                    </ComboBox>
+                                    <Button
+                                        x:Name="ApplyFilterButton"
+                                        Grid.Row="0"
+                                        Grid.Column="2"
+                                        AccessKey="A"
+                                        AutomationProperties.Name="Apply review filter"
+                                        Click="ApplyFilter_Click"
+                                        Content="Apply"
+                                        HorizontalAlignment="Left"
+                                        Style="{StaticResource AccentButtonStyle}" />
+                                </Grid>
+                            </StackPanel>
+
+                            <TextBlock
+                                Grid.Row="1"
+                                Style="{StaticResource MutedTextStyle}"
+                                Text="{Binding ReviewsSummaryText}"
+                                TextWrapping="WrapWholeWords" />
+
+                            <ListView
+                                x:Name="ReviewsListView"
+                                Grid.Row="2"
+                                ItemsSource="{Binding Reviews}"
+                                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                ScrollViewer.VerticalScrollBarVisibility="Visible"
+                                SelectionMode="None">
+                                <ListView.ItemContainerStyle>
+                                    <Style BasedOn="{StaticResource StretchListViewNoPaddingStyle}" TargetType="ListViewItem" />
+                                </ListView.ItemContainerStyle>
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="models:ReviewSummary">
+                                        <Border Style="{StaticResource ListItemCardStyle}">
+                                            <StackPanel Spacing="10">
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{x:Bind Summary}" TextWrapping="WrapWholeWords" />
+                                                    <TextBlock
+                                                        Grid.Column="1"
+                                                        Style="{StaticResource MutedTextStyle}"
+                                                        Text="{x:Bind HelpfulUpVotes}"
+                                                        VerticalAlignment="Top" />
+                                                </Grid>
+                                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                                    <TextBlock Style="{StaticResource MutedTextStyle}" Text="{x:Bind AuthorNickname}" />
+                                                    <TextBlock Style="{StaticResource MutedTextStyle}" Text="{x:Bind SubmissionDate}" />
+                                                    <TextBlock Style="{StaticResource MutedTextStyle}" Text="{x:Bind AuthorRating}" />
+                                                </StackPanel>
+                                                <controls:HighlightingTextBlock
+                                                    FullText="{x:Bind ReviewText}"
+                                                    HighlightTerm="{Binding DataContext.ReviewKeyword, ElementName=RootPage}"
+                                                    TextWrapping="WrapWholeWords" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </Grid>
+                    </TabViewItem>
+
+                    <TabViewItem x:Name="RatingIntelligenceTab" Header="Rating Intelligence">
+                        <ScrollViewer Padding="0,6,12,0" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Spacing="16">
+                                <Border Style="{StaticResource InsetCardStyle}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock x:Name="InterpretationCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Interpretation" />
+                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding RatingIntelSummary}" TextWrapping="WrapWholeWords" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Grid
+                                    x:Name="RatingIntelMetricsGrid"
+                                    ColumnSpacing="12"
+                                    RowSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <Border
+                                        x:Name="AudienceSampleCard"
+                                        Grid.Row="0"
+                                        Grid.Column="0"
+                                        Style="{StaticResource MetricCardStyle}">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock x:Name="AudienceSampleCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Audience sample" />
+                                            <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding VoteCountDisplayText}" />
+                                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding AudienceSignalText}" TextWrapping="WrapWholeWords" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border
+                                        x:Name="ReviewSignalCard"
+                                        Grid.Row="0"
+                                        Grid.Column="1"
+                                        Style="{StaticResource MetricCardStyle}">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock x:Name="ReviewCoverageCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Review coverage" />
+                                            <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding ReviewCoveragePercentDisplayText}" />
+                                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding ReviewSignalText}" TextWrapping="WrapWholeWords" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border
+                                        x:Name="ImportedAverageSignalCard"
+                                        Grid.Row="1"
+                                        Grid.Column="0"
+                                        Style="{StaticResource MetricCardStyle}">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock x:Name="ImportedAverageCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Imported average rating" />
+                                            <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding ImportedReviewAverageDisplayText}" />
+                                            <TextBlock x:Name="ImportedAverageDescriptionText" Style="{StaticResource MutedTextStyle}" Text="Average of author ratings found in imported reviews" TextWrapping="WrapWholeWords" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border
+                                        x:Name="HelpfulSignalCard"
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Style="{StaticResource MetricCardStyle}">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock x:Name="HelpfulVotesCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Helpful votes" />
+                                            <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding ImportedHelpfulnessDisplayText}" />
+                                            <TextBlock x:Name="HelpfulVotesDescriptionText" Style="{StaticResource MutedTextStyle}" Text="Use this to spot which written reactions other IMDb users considered useful" TextWrapping="WrapWholeWords" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <Border Style="{StaticResource InsetCardStyle}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock x:Name="ConsensusReadCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Consensus read" />
+                                        <TextBlock Text="{Binding ReviewConsensusText}" TextWrapping="WrapWholeWords" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Expander x:Name="TopReviewExpander" Header="Top imported review highlight">
+                                    <StackPanel Padding="0,12,0,0" Spacing="8">
+                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding TopReviewHeadline}" TextWrapping="WrapWholeWords" />
+                                        <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding TopReviewMetaText}" TextWrapping="WrapWholeWords" />
+                                        <TextBlock Text="{Binding TopReviewExcerpt}" TextWrapping="WrapWholeWords" />
+                                    </StackPanel>
+                                </Expander>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabViewItem>
+
+                    <TabViewItem x:Name="AskTab" Header="Ask">
+                        <ScrollViewer Padding="0,6,12,0" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Spacing="16">
+                                <Grid
+                                    x:Name="AskHeaderGrid"
+                                    ColumnSpacing="12"
+                                    RowSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Name="AskTitleText" Style="{StaticResource SectionTitleStyle}" Text="Ask this title" />
+                                        <TextBlock
+                                            x:Name="AskDescriptionText"
+                                            Style="{StaticResource MutedTextStyle}"
+                                            Text="Ask grounded follow-up questions from the local title facts and imported reviews."
+                                            TextWrapping="WrapWholeWords" />
+                                    </StackPanel>
+                                    <Button
+                                        x:Name="AskHelpButton"
+                                        Grid.Column="1"
+                                        AutomationProperties.Name="Open ask workspace help"
+                                        Click="AskHelpButton_Click"
+                                        Content="Grounding help"
+                                        HorizontalAlignment="Right"
+                                        Margin="0" />
+                                </Grid>
+
+                                <TeachingTip
+                                    x:Name="AskHelpTip"
+                                    ActionButtonContent="Understood"
+                                    ActionButtonClick="AskHelpTip_ActionButtonClick"
+                                    CloseButtonContent="Close"
+                                    IsLightDismissEnabled="True"
+                                    PreferredPlacement="BottomRight"
+                                    Subtitle="Ask stays grounded in the local title facts and imported reviews. Fast, Balanced, and Deep all stay on gpt-5.4-mini and only change reasoning depth, verbosity, and evidence budget."
+                                    Target="{x:Bind AskHelpButton}"
+                                    Title="How Ask works" />
+
+                                <Border Style="{StaticResource InsetCardStyle}">
+                                    <StackPanel Spacing="10">
+                                        <TextBlock x:Name="ComposerCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Composer" />
+                                        <TextBox
+                                            x:Name="AskQuestionBox"
+                                            AcceptsReturn="True"
+                                            AutomationProperties.Name="Ask a grounded question about the current title"
+                                            IsEnabled="{Binding IsAskBusy, Converter={StaticResource InverseBooleanConverter}}"
+                                            MinHeight="96"
+                                            PlaceholderText="Why is this title rated this way? What do the helpful reviews say?"
+                                            Text="{Binding AskQuestion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            TextWrapping="Wrap" />
+                                        <StackPanel Spacing="6">
+                                            <TextBlock x:Name="AskModeCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Ask mode" />
+                                            <ComboBox
+                                                x:Name="AskModeBox"
+                                                AutomationProperties.Name="Choose the Ask reasoning profile"
+                                                DisplayMemberPath="Label"
+                                                IsEnabled="{Binding IsAskBusy, Converter={StaticResource InverseBooleanConverter}}"
+                                                ItemsSource="{Binding AskProfileOptions}"
+                                                MinWidth="220"
+                                                SelectionChanged="AskModeBox_SelectionChanged" />
+                                            <TextBlock
+                                                Style="{StaticResource MutedTextStyle}"
+                                                Text="{Binding SelectedAskProfileDescription}"
+                                                TextWrapping="WrapWholeWords" />
+                                        </StackPanel>
+                                        <Grid
+                                            x:Name="AskComposerGrid"
+                                            ColumnSpacing="12"
+                                            RowSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <SplitButton
+                                                x:Name="AskActionButton"
+                                                Grid.Row="0"
+                                                Grid.Column="0"
+                                                AutomationProperties.Name="Run ask workflow"
+                                                Click="AskActionButton_Click"
+                                                Content="{Binding AskActionButtonText}"
+                                                IsEnabled="{Binding CanRunAsk}">
+                                                <SplitButton.Flyout>
+                                                    <MenuFlyout>
+                                                        <MenuFlyoutItem x:Name="AskPresetRatingMenuItem" Click="AskPreset_Click" Tag="rating_vs_reviews" Text="Rating vs reviews" />
+                                                        <MenuFlyoutItem x:Name="AskPresetLikeDislikeMenuItem" Click="AskPreset_Click" Tag="why_positive_or_negative" Text="Why people like or dislike it" />
+                                                        <MenuFlyoutItem x:Name="AskPresetMismatchMenuItem" Click="AskPreset_Click" Tag="consensus_mismatch" Text="Consensus mismatch" />
+                                                    </MenuFlyout>
+                                                </SplitButton.Flyout>
+                                            </SplitButton>
+
+                                            <Button
+                                                x:Name="AskNewThreadButton"
+                                                Grid.Row="0"
+                                                Grid.Column="1"
+                                                AutomationProperties.Name="Start a fresh Ask thread"
+                                                Click="StartNewAskThread_Click"
+                                                Content="New thread"
+                                                IsEnabled="{Binding CanRunAsk}" />
+
+                                            <Button
+                                                x:Name="AskResetButton"
+                                                Grid.Row="0"
+                                                Grid.Column="2"
+                                                AutomationProperties.Name="Reset the suggested question"
+                                                Click="ResetAskQuestion_Click"
+                                                Content="Reset prompt"
+                                                IsEnabled="{Binding CanRunAsk}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource InsetCardStyle}">
+                                    <StackPanel Spacing="12">
+                                        <TextBlock x:Name="ExecutionStatusCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Execution status" />
+                                        <Grid ColumnSpacing="16" RowSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <StackPanel Spacing="2">
+                                                <TextBlock x:Name="AskPhaseMetricLabelText" Style="{StaticResource CaptionLabelStyle}" Text="Phase" />
+                                                <TextBlock FontWeight="SemiBold" Text="{Binding AskPhaseChipText}" TextWrapping="WrapWholeWords" />
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <TextBlock x:Name="AskModeMetricLabelText" Style="{StaticResource CaptionLabelStyle}" Text="Mode" />
+                                                <TextBlock FontWeight="SemiBold" Text="{Binding AskModeChipText}" TextWrapping="WrapWholeWords" />
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="1" Spacing="2">
+                                                <TextBlock x:Name="AskEngineMetricLabelText" Style="{StaticResource CaptionLabelStyle}" Text="Engine" />
+                                                <TextBlock FontWeight="SemiBold" Text="{Binding AskEngineChipText}" TextWrapping="WrapWholeWords" />
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+                                                <TextBlock x:Name="AskCorpusMetricLabelText" Style="{StaticResource CaptionLabelStyle}" Text="Corpus" />
+                                                <TextBlock FontWeight="SemiBold" Text="{Binding AskCorpusChipText}" TextWrapping="WrapWholeWords" />
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="2" Spacing="2">
+                                                <TextBlock x:Name="AskEvidenceMetricLabelText" Style="{StaticResource CaptionLabelStyle}" Text="Evidence" />
+                                                <TextBlock FontWeight="SemiBold" Text="{Binding AskEvidenceChipText}" TextWrapping="WrapWholeWords" />
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="2" Grid.Column="1" Spacing="2">
+                                                <TextBlock x:Name="AskThreadMetricLabelText" Style="{StaticResource CaptionLabelStyle}" Text="Thread" />
+                                                <TextBlock FontWeight="SemiBold" Text="{Binding AskThreadChipText}" TextWrapping="WrapWholeWords" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding AskStatusPrimaryText}" TextWrapping="WrapWholeWords" />
+                                        <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding AskStatusDetailText}" TextWrapping="WrapWholeWords" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Grid x:Name="AskResultsGrid" MinHeight="196" RowSpacing="16">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <Border
+                                        x:Name="AskBusyOverlay"
+                                        Grid.Row="0"
+                                        Style="{StaticResource SectionCardStyle}"
+                                        Visibility="Collapsed">
+                                        <StackPanel Spacing="12">
+                                            <Grid ColumnSpacing="14">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <ProgressRing
+                                                    Width="30"
+                                                    Height="30"
+                                                    IsActive="True"
+                                                    Margin="0,2,0,0"
+                                                    VerticalAlignment="Top" />
+                                                <StackPanel Grid.Column="1" Spacing="4">
+                                                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding AskBusyTitleText}" TextWrapping="WrapWholeWords" />
+                                                    <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding AskBusyDetailText}" TextWrapping="WrapWholeWords" />
+                                                </StackPanel>
+                                            </Grid>
+                                            <ProgressBar Height="4" IsIndeterminate="True" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <StackPanel x:Name="AskResultsStackPanel" Grid.Row="1" Spacing="16">
+                                        <TextBlock
+                                            x:Name="AskEmptyStateText"
+                                            Style="{StaticResource MutedTextStyle}"
+                                            Text="Start a grounded question to build a live thread and inspect the evidence used for the latest answer."
+                                            TextWrapping="WrapWholeWords" />
+
+                                        <Border
+                                            x:Name="AskConversationBorder"
+                                            Style="{StaticResource SectionCardStyle}"
+                                            Visibility="Collapsed">
+                                            <StackPanel Spacing="12">
+                                                <TextBlock x:Name="ConversationTitleText" Style="{StaticResource SectionTitleStyle}" Text="Conversation" />
+                                                <ItemsRepeater
+                                                    x:Name="AskConversationList"
+                                                    ItemsSource="{Binding AskConversation}">
+                                                    <ItemsRepeater.Layout>
+                                                        <StackLayout Orientation="Vertical" />
+                                                    </ItemsRepeater.Layout>
+                                                    <ItemsRepeater.ItemTemplate>
+                                                        <DataTemplate x:DataType="viewModels:AskConversationEntry">
+                                                            <Border Margin="0,0,0,12" Style="{StaticResource ListItemCardStyle}">
+                                                                <StackPanel Spacing="10">
+                                                                    <Grid ColumnSpacing="12">
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="Auto" />
+                                                                            <ColumnDefinition Width="*" />
+                                                                        </Grid.ColumnDefinitions>
+                                                                        <FontIcon
+                                                                            FontSize="16"
+                                                                            Glyph="{x:Bind Glyph}"
+                                                                            Margin="0,2,0,0"
+                                                                            VerticalAlignment="Top" />
+                                                                        <StackPanel Grid.Column="1" Spacing="2">
+                                                                            <TextBlock FontWeight="SemiBold" Text="{x:Bind Header}" />
+                                                                            <TextBlock
+                                                                                Style="{StaticResource MutedTextStyle}"
+                                                                                Text="{x:Bind Meta}"
+                                                                                TextWrapping="WrapWholeWords"
+                                                                                Visibility="{x:Bind MetaVisibility}" />
+                                                                        </StackPanel>
+                                                                    </Grid>
+                                                                    <TextBlock Text="{x:Bind Body}" TextWrapping="WrapWholeWords" />
+                                                                    <TextBlock
+                                                                        Style="{StaticResource MutedTextStyle}"
+                                                                        Text="{x:Bind CitationsSummary}"
+                                                                        TextWrapping="WrapWholeWords"
+                                                                        Visibility="{x:Bind CitationsVisibility}" />
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsRepeater.ItemTemplate>
+                                                </ItemsRepeater>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border
+                                            x:Name="AskEvidenceBorder"
+                                            Style="{StaticResource InsetCardStyle}">
+                                            <StackPanel Spacing="10">
+                                                <TextBlock x:Name="EvidencePackTitleText" Style="{StaticResource SectionTitleStyle}" Text="Evidence pack" />
+                                                <TextBlock
+                                                    x:Name="EvidencePackDescriptionText"
+                                                    Style="{StaticResource MutedTextStyle}"
+                                                    Text="Latest ranked evidence for the current question."
+                                                    TextWrapping="WrapWholeWords" />
+                                                <ItemsRepeater
+                                                    x:Name="AskEvidenceListView"
+                                                    ItemsSource="{Binding AskEvidence}">
+                                                    <ItemsRepeater.Layout>
+                                                        <StackLayout Orientation="Vertical" />
+                                                    </ItemsRepeater.Layout>
+                                                    <ItemsRepeater.ItemTemplate>
+                                                        <DataTemplate x:DataType="models:RetrievalContextBlock">
+                                                            <Border Margin="0,0,0,12" Style="{StaticResource ListItemCardStyle}">
+                                                                <StackPanel Spacing="8">
+                                                                    <Grid ColumnSpacing="12">
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="*" />
+                                                                            <ColumnDefinition Width="Auto" />
+                                                                        </Grid.ColumnDefinitions>
+                                                                        <StackPanel Spacing="2">
+                                                                            <TextBlock FontSize="17" FontWeight="SemiBold" Text="{x:Bind Label}" TextWrapping="WrapWholeWords" />
+                                                                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="{x:Bind SourceType}" TextWrapping="WrapWholeWords" />
+                                                                        </StackPanel>
+                                                                        <TextBlock
+                                                                            Grid.Column="1"
+                                                                            Style="{StaticResource MutedTextStyle}"
+                                                                            Text="{x:Bind Score}"
+                                                                            VerticalAlignment="Top" />
+                                                                    </Grid>
+                                                                    <TextBlock Text="{x:Bind Content}" TextWrapping="WrapWholeWords" />
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsRepeater.ItemTemplate>
+                                                </ItemsRepeater>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabViewItem>
+                </TabView>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

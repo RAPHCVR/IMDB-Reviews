@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Page
+    x:Class="ImdbAiDesktop.Pages.JobsPage"
+    x:Name="RootPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+    <Grid Background="Transparent">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Padding="24,24,24,12" Spacing="8">
+            <InfoBar x:Name="StatusBar" IsClosable="True" IsOpen="False" Severity="Informational" />
+
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel MaxWidth="760" Spacing="6">
+                    <TextBlock x:Name="HeaderTitleText" Style="{StaticResource HeroTitleStyle}" Text="Sync Jobs" />
+                    <TextBlock
+                        x:Name="HeaderDescriptionText"
+                        Style="{StaticResource MutedTextStyle}"
+                        Text="Observe imports, inspect logs, retry failures, and cancel the currently running job if needed." />
+                </StackPanel>
+                <ProgressRing Grid.Column="1" IsActive="{Binding IsBusy}" Margin="0,4,0,0" VerticalAlignment="Top" />
+            </Grid>
+
+            <CommandBar DefaultLabelPosition="Right">
+                <AppBarButton x:Name="RefreshButton" AccessKey="R" AutomationProperties.Name="Refresh jobs list" Click="Refresh_Click" Icon="Refresh" Label="Refresh">
+                    <AppBarButton.KeyboardAccelerators>
+                        <KeyboardAccelerator Modifiers="Control" Key="R" />
+                    </AppBarButton.KeyboardAccelerators>
+                </AppBarButton>
+                <AppBarButton x:Name="RetryButton" AccessKey="Y" AutomationProperties.Name="Retry selected job" Click="Retry_Click" Icon="Sync" Label="Retry" IsEnabled="{Binding CanRetrySelected}" />
+                <AppBarButton x:Name="CancelButton" AccessKey="C" AutomationProperties.Name="Cancel selected running job" Click="Cancel_Click" Icon="Cancel" Label="Cancel" IsEnabled="{Binding CanCancelSelected}" />
+            </CommandBar>
+        </StackPanel>
+
+        <Grid x:Name="JobsWorkspaceGrid" Grid.Row="1" Margin="24,0,24,24" MinHeight="0" RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border x:Name="JobsSummaryPane" Grid.Row="0" Padding="14" Style="{StaticResource SectionCardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Style="{StaticResource MutedTextStyle}" MaxLines="1" Text="{Binding JobsSummaryText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+
+                    <Grid x:Name="JobsMetricsGrid" ColumnSpacing="8" RowSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Border x:Name="RunningCard" Grid.Column="0" MinHeight="0" Padding="12" Style="{StaticResource MetricCardStyle}">
+                            <StackPanel Spacing="2">
+                                <TextBlock x:Name="RunningCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Running" />
+                                <TextBlock FontSize="28" FontWeight="SemiBold" Text="{Binding RunningCountText}" />
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="SucceededCard" Grid.Column="1" MinHeight="0" Padding="12" Style="{StaticResource MetricCardStyle}">
+                            <StackPanel Spacing="2">
+                                <TextBlock x:Name="SucceededCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Succeeded" />
+                                <TextBlock FontSize="28" FontWeight="SemiBold" Text="{Binding SucceededCountText}" />
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="FailedCard" Grid.Column="2" MinHeight="0" Padding="12" Style="{StaticResource MetricCardStyle}">
+                            <StackPanel Spacing="2">
+                                <TextBlock x:Name="FailedCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Failed" />
+                                <TextBlock FontSize="28" FontWeight="SemiBold" Text="{Binding FailedCountText}" />
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="CancelledCard" Grid.Column="3" MinHeight="0" Padding="12" Style="{StaticResource MetricCardStyle}">
+                            <StackPanel Spacing="2">
+                                <TextBlock x:Name="CancelledCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Cancelled" />
+                                <TextBlock FontSize="28" FontWeight="SemiBold" Text="{Binding CancelledCountText}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Grid x:Name="JobsContentGrid" Grid.Row="1" MinHeight="0" ColumnSpacing="14" RowSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="JobsPrimaryColumnDefinition" Width="*" />
+                    <ColumnDefinition x:Name="JobsSecondaryColumnDefinition" Width="0" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition x:Name="JobsTopRowDefinition" Height="*" />
+                    <RowDefinition x:Name="JobsBottomRowDefinition" Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border x:Name="JobsListPane" Grid.Row="0" Grid.Column="0" MinHeight="0" Padding="14" Style="{StaticResource SectionCardStyle}">
+                    <Grid MinHeight="0" RowSpacing="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock x:Name="RecordedJobsTitleText" Grid.Row="0" Style="{StaticResource SectionTitleStyle}" Text="Recorded Jobs" />
+
+                        <ListView
+                            x:Name="JobsListView"
+                            Grid.Row="1"
+                            MinHeight="0"
+                            AutomationProperties.Name="Jobs list"
+                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                            ScrollViewer.VerticalScrollBarVisibility="Visible"
+                            ItemsSource="{Binding Jobs}"
+                            SelectedItem="{Binding SelectedJob, Mode=TwoWay}"
+                            SelectionMode="Single">
+                            <ListView.ItemContainerStyle>
+                                <Style BasedOn="{StaticResource RoundedCardListViewItemStyle}" TargetType="ListViewItem" />
+                            </ListView.ItemContainerStyle>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="14" Style="{StaticResource ListItemCardStyle}">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Command}" TextWrapping="WrapWholeWords" />
+                                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding StatusText}" />
+                                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding Message}" TextWrapping="WrapWholeWords" />
+                                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding ProcessedCountText}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="JobsDetailsPane" Grid.Row="1" Grid.Column="0" MinHeight="0" Padding="14" Style="{StaticResource SectionCardStyle}">
+                    <Grid MinHeight="0" RowSpacing="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Style="{StaticResource SectionTitleStyle}" Text="{Binding SelectedJobTitleText}" />
+                        <TextBlock Grid.Row="1" Style="{StaticResource MutedTextStyle}" Text="{Binding SelectedJobMetaText}" TextWrapping="WrapWholeWords" />
+                        <TextBox x:Name="JobArgumentsBox" Grid.Row="2" AutomationProperties.Name="Selected job arguments" Header="Arguments" IsReadOnly="True" MinHeight="72" MaxHeight="128" Text="{Binding SelectedJobArgumentsText}" TextWrapping="Wrap" />
+                        <TextBox x:Name="JobErrorBox" Grid.Row="3" AutomationProperties.Name="Selected job error output" Header="Error" IsReadOnly="True" MinHeight="72" MaxHeight="128" Text="{Binding SelectedJobErrorText}" TextWrapping="Wrap" />
+                        <TextBox
+                            x:Name="JobLogBox"
+                            Grid.Row="4"
+                            AutomationProperties.Name="Selected job log"
+                            AcceptsReturn="True"
+                            Header="Log"
+                            IsReadOnly="True"
+                            MinHeight="0"
+                            ScrollViewer.VerticalScrollBarVisibility="Visible"
+                            Text="{Binding SelectedLogText}"
+                            TextWrapping="Wrap" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Page>

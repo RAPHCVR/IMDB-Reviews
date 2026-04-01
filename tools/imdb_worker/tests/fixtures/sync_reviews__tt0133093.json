@@ -1,0 +1,59 @@
+{
+  "data": {
+    "title": {
+      "reviews": {
+        "total": 128,
+        "edges": [
+          {
+            "node": {
+              "id": "rv0001",
+              "author": {
+                "nickName": "neo_fan"
+              },
+              "authorRating": 10,
+              "helpfulness": {
+                "upVotes": 42,
+                "downVotes": 1
+              },
+              "submissionDate": "2024-06-01",
+              "text": {
+                "originalText": {
+                  "plainText": "The red pill still feels fresh, and the action remains incredible."
+                }
+              },
+              "summary": {
+                "originalText": "Still a benchmark"
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "rv0002",
+              "author": {
+                "nickName": "trinity_rules"
+              },
+              "authorRating": 9,
+              "helpfulness": {
+                "upVotes": 25,
+                "downVotes": 0
+              },
+              "submissionDate": "2024-06-02",
+              "text": {
+                "originalText": {
+                  "plainText": "A dense sci-fi blockbuster with bold ideas and unforgettable style."
+                }
+              },
+              "summary": {
+                "originalText": "Sci-fi classic"
+              }
+            }
+          }
+        ],
+        "pageInfo": {
+          "hasNextPage": false,
+          "endCursor": null
+        }
+      }
+    }
+  }
+}

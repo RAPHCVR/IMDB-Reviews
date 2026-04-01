@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Page
+    x:Class="ImdbAiDesktop.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="24" Spacing="18">
+            <InfoBar x:Name="StatusBar" IsClosable="True" IsOpen="False" Severity="Informational" />
+
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel MaxWidth="820" Spacing="6">
+                    <TextBlock x:Name="PageTitleText" Style="{StaticResource HeroTitleStyle}" Text="Settings" />
+                    <TextBlock
+                        x:Name="PageDescriptionText"
+                        Style="{StaticResource MutedTextStyle}"
+                        Text="Keep the app clean in production: safe defaults up front, integrations in one place, and raw worker configuration tucked away for advanced scenarios."
+                        TextWrapping="WrapWholeWords" />
+                </StackPanel>
+                <ProgressRing Grid.Column="1" IsActive="{Binding IsBusy}" />
+            </Grid>
+
+            <CommandBar DefaultLabelPosition="Right">
+                <AppBarButton x:Name="SaveButton" AccessKey="S" AutomationProperties.Name="Save settings" Click="Save_Click" Icon="Save" Label="Save">
+                    <AppBarButton.KeyboardAccelerators>
+                        <KeyboardAccelerator Modifiers="Control" Key="S" />
+                    </AppBarButton.KeyboardAccelerators>
+                </AppBarButton>
+                <AppBarButton x:Name="DoctorButton" AccessKey="D" AutomationProperties.Name="Run database and worker diagnostics" Click="Doctor_Click" Icon="Sync" Label="Run Doctor" />
+                <AppBarButton x:Name="ReloadButton" AccessKey="R" AutomationProperties.Name="Reload settings from disk" Click="Reload_Click" Icon="Refresh" Label="Reload" />
+                <AppBarButton x:Name="ApplyDefaultsButton" AccessKey="A" AutomationProperties.Name="Apply recommended settings defaults" Click="ApplyDefaults_Click" Icon="Like" Label="Apply defaults" />
+            </CommandBar>
+
+            <TabView x:Name="SettingsTabView" IsAddTabButtonVisible="False">
+                <TabViewItem x:Name="GeneralTab" Header="General">
+                    <StackPanel Spacing="16">
+                        <Border Style="{StaticResource SectionCardStyle}">
+                            <StackPanel Spacing="14">
+                                <TextBlock x:Name="RequestDefaultsTitleText" Style="{StaticResource SectionTitleStyle}" Text="Language and request defaults" />
+                                <TextBlock
+                                    x:Name="RequestDefaultsDescriptionText"
+                                    Style="{StaticResource MutedTextStyle}"
+                                    Text="Choose the interface language, then keep the request defaults conservative so IMDb sync stays dependable on desktop machines and CI runs."
+                                    TextWrapping="WrapWholeWords" />
+                                <TextBlock
+                                    x:Name="UiLanguageDescriptionText"
+                                    Style="{StaticResource MutedTextStyle}"
+                                    Text="{Binding UiLanguageDescription}"
+                                    TextWrapping="WrapWholeWords" />
+                                <TextBlock Style="{StaticResource CaptionLabelStyle}" Text="{Binding RequestDefaultsText}" TextWrapping="WrapWholeWords" />
+
+                                <Grid x:Name="RequestDefaultsGrid" ColumnSpacing="16" RowSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <ComboBox
+                                        x:Name="UiLanguageBox"
+                                        Grid.Row="0"
+                                        Grid.Column="0"
+                                        AutomationProperties.Name="Interface language"
+                                        DisplayMemberPath="Label"
+                                        Header="Interface language"
+                                        ItemsSource="{Binding UiLanguageOptions}"
+                                        SelectionChanged="UiLanguageBox_SelectionChanged" />
+                                    <TextBox x:Name="LocaleBox" Grid.Row="0" Grid.Column="1" AutomationProperties.Name="Locale" Header="Locale" Text="{Binding Locale, Mode=TwoWay}" />
+                                    <TextBox x:Name="CountryBox" Grid.Row="0" Grid.Column="2" AutomationProperties.Name="Country" Header="Country" Text="{Binding Country, Mode=TwoWay}" />
+                                    <NumberBox x:Name="TimeoutBox" Grid.Row="1" Grid.Column="0" AutomationProperties.Name="Request timeout in seconds" Header="Request timeout (seconds)" Minimum="5" SpinButtonPlacementMode="Compact" Value="{Binding RequestTimeoutSeconds, Mode=TwoWay}" />
+                                    <NumberBox x:Name="DelayBox" Grid.Row="1" Grid.Column="1" AutomationProperties.Name="Delay between requests in milliseconds" Header="Delay between requests (ms)" Minimum="0" SpinButtonPlacementMode="Compact" Value="{Binding RequestDelayMilliseconds, Mode=TwoWay}" />
+                                    <NumberBox x:Name="ConcurrencyBox" Grid.Row="1" Grid.Column="2" AutomationProperties.Name="Maximum concurrent requests" Header="Max concurrent requests" Minimum="1" SpinButtonPlacementMode="Compact" Value="{Binding MaxConcurrentRequests, Mode=TwoWay}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource SectionCardStyle}">
+                            <StackPanel Spacing="14">
+                                <TextBlock x:Name="StorageTitleText" Style="{StaticResource SectionTitleStyle}" Text="Storage" />
+                                <TextBox x:Name="DatabasePathBox" AutomationProperties.Name="SQLite database path" Header="SQLite database path" Text="{Binding DatabasePath, Mode=TwoWay}" />
+                                <TextBlock
+                                    x:Name="StorageDescriptionText"
+                                    Style="{StaticResource MutedTextStyle}"
+                                    Text="Keep the database path stable so imports, jobs, and the Ask workspace all point to the same local evidence base. Relative paths are normalized to absolute paths when you save or run diagnostics."
+                                    TextWrapping="WrapWholeWords" />
+                                <Border Style="{StaticResource InsetCardStyle}">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock x:Name="StorageSnapshotCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Current database snapshot" />
+                                        <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding StorageFootprintText}" TextWrapping="WrapWholeWords" />
+                                        <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding StorageSnapshotSummaryText}" TextWrapping="WrapWholeWords" />
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Button
+                                        x:Name="RefreshStorageButton"
+                                        Click="RefreshStorage_Click"
+                                        Content="Refresh snapshot"
+                                        HorizontalAlignment="Left" />
+                                    <Button
+                                        x:Name="CompactDatabaseButton"
+                                        Click="CompactDatabase_Click"
+                                        Content="Compact database"
+                                        HorizontalAlignment="Left" />
+                                </StackPanel>
+                                <TextBlock
+                                    x:Name="StorageMaintenanceHintText"
+                                    Style="{StaticResource MutedTextStyle}"
+                                    Text="Use compact after deleting local title data if you want the SQLite file to reclaim free pages immediately."
+                                    TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </TabViewItem>
+
+                <TabViewItem x:Name="IntegrationsTab" Header="Integrations">
+                    <StackPanel Spacing="16">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Name="IntegrationsTitleText" Style="{StaticResource SectionTitleStyle}" Text="LLM integrations" />
+                                <TextBlock
+                                    x:Name="IntegrationsDescriptionText"
+                                    Style="{StaticResource MutedTextStyle}"
+                                    Text="The Ask workspace is always grounded in local evidence. If an OpenAI key is present, the app synthesizes that evidence through gpt-5.4-mini and exposes clear reasoning profiles instead of model switching."
+                                    TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+                            <Button
+                                x:Name="IntegrationsHelpButton"
+                                Grid.Column="1"
+                                Click="IntegrationsHelpButton_Click"
+                                Content="How this works"
+                                HorizontalAlignment="Right" />
+                        </Grid>
+
+                        <TeachingTip
+                            x:Name="IntegrationsHelpTip"
+                            ActionButtonContent="Understood"
+                            ActionButtonClick="IntegrationsHelpTip_ActionButtonClick"
+                            CloseButtonContent="Close"
+                            IsLightDismissEnabled="True"
+                            PreferredPlacement="BottomRight"
+                            Subtitle="Even with no API key, the Ask workspace stays useful because it ranks local metadata and imported reviews first. When a live provider is enabled, gpt-5.4-mini should synthesize that evidence through Fast, Balanced, or Deep reasoning profiles instead of replacing it."
+                            Target="{x:Bind IntegrationsHelpButton}"
+                            Title="Grounded provider strategy" />
+
+                        <InfoBar
+                            x:Name="IntegrationsStatusInfoBar"
+                            IsClosable="False"
+                            IsOpen="True"
+                            Message="{Binding IntegrationsStatusText}"
+                            Severity="Informational"
+                            Title="Current integration mode" />
+
+                        <Border Style="{StaticResource SectionCardStyle}">
+                            <StackPanel Spacing="14">
+                                <TextBlock x:Name="OpenAiTitleText" Style="{StaticResource SectionTitleStyle}" Text="OpenAI" />
+                                <Border Style="{StaticResource InsetCardStyle}">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock x:Name="OpenAiModelCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="OpenAI model" />
+                                        <TextBlock FontSize="20" FontWeight="SemiBold" Text="gpt-5.4-mini" />
+                                        <TextBlock
+                                            x:Name="OpenAiModelDescriptionText"
+                                            Style="{StaticResource MutedTextStyle}"
+                                            Text="The app is locked to gpt-5.4-mini. Ask switches reasoning depth with Fast, Balanced, and Deep profiles instead of switching models."
+                                            TextWrapping="WrapWholeWords" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource InsetCardStyle}">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Name="AskProfilesCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Ask profiles" />
+                                        <TextBlock x:Name="AskProfileFastText" Style="{StaticResource MutedTextStyle}" Text="Fast · reasoning none · verbosity low · compact evidence pack" TextWrapping="WrapWholeWords" />
+                                        <TextBlock x:Name="AskProfileBalancedText" Style="{StaticResource MutedTextStyle}" Text="Balanced · reasoning low · verbosity low · fuller evidence pack" TextWrapping="WrapWholeWords" />
+                                        <TextBlock x:Name="AskProfileDeepText" Style="{StaticResource MutedTextStyle}" Text="Deep · reasoning medium · verbosity medium · broadest evidence pack" TextWrapping="WrapWholeWords" />
+                                    </StackPanel>
+                                </Border>
+                                <PasswordBox x:Name="OpenAiApiKeyBox" AutomationProperties.Name="OpenAI API key" Header="OpenAI API key" PasswordChanged="OpenAiApiKeyBox_PasswordChanged" PasswordRevealMode="Peek" />
+                                <TextBlock
+                                    x:Name="OpenAiSecretHelpText"
+                                    Style="{StaticResource MutedTextStyle}"
+                                    Text="Secrets are protected locally with Windows DPAPI for the current user profile."
+                                    TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </TabViewItem>
+
+                <TabViewItem x:Name="AdvancedTab" Header="Advanced">
+                    <StackPanel Spacing="16">
+                        <InfoBar
+                            x:Name="AdvancedInfoBar"
+                            IsClosable="False"
+                            IsOpen="True"
+                            Message="These options are mainly for development, packaged deployment, or debugging broken local environments."
+                            Severity="Warning"
+                            Title="Advanced configuration" />
+
+                        <Expander x:Name="WorkerProcessExpander" Header="Worker process">
+                            <StackPanel Padding="0,12,0,0" Spacing="12">
+                                <TextBox x:Name="WorkerCommandBox" AutomationProperties.Name="Worker command" Header="Worker command" Text="{Binding WorkerPythonCommand, Mode=TwoWay}" />
+                                <TextBox x:Name="WorkerDirectoryBox" AutomationProperties.Name="Worker module or executable directory" Header="Worker module or executable directory" Text="{Binding WorkerModuleDirectory, Mode=TwoWay}" />
+                                <TextBlock
+                                    x:Name="WorkerDirectoryHelpText"
+                                    Style="{StaticResource MutedTextStyle}"
+                                    Text="Use an absolute worker directory in production. Relative directories are normalized automatically when you save or run diagnostics."
+                                    TextWrapping="WrapWholeWords" />
+                                <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding WorkerModeText}" TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+                        </Expander>
+
+                        <Expander x:Name="SnapshotExpander" Header="Operational snapshot">
+                            <StackPanel Padding="0,12,0,0" Spacing="10">
+                                <TextBlock x:Name="SnapshotRequestPacingText" Style="{StaticResource CaptionLabelStyle}" Text="Request pacing" />
+                                <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding RequestDefaultsText}" TextWrapping="WrapWholeWords" />
+                                <TextBlock x:Name="SnapshotStorageText" Style="{StaticResource CaptionLabelStyle}" Text="Storage and diagnostics" />
+                                <TextBlock x:Name="SnapshotStorageHelpText" Style="{StaticResource MutedTextStyle}" Text="Use Run Doctor after changing paths or worker configuration so the app validates the local environment before the next big import." TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </TabViewItem>
+
+                <TabViewItem x:Name="SummaryTab" Header="Summary">
+                    <StackPanel Spacing="16">
+                        <Grid x:Name="SummaryGrid" ColumnSpacing="12" RowSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Border x:Name="SummaryWorkerCard" Grid.Row="0" Grid.Column="0" Style="{StaticResource MetricCardStyle}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock x:Name="SummaryWorkerCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Worker mode" />
+                                    <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding WorkerSummaryHeading}" TextWrapping="WrapWholeWords" />
+                                    <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding WorkerModeText}" TextWrapping="WrapWholeWords" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border x:Name="SummaryIntegrationsCard" Grid.Row="0" Grid.Column="1" Style="{StaticResource MetricCardStyle}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock x:Name="SummaryIntegrationsCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Integrations" />
+                                    <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding IntegrationsSummaryHeading}" TextWrapping="WrapWholeWords" />
+                                    <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding IntegrationsStatusText}" TextWrapping="WrapWholeWords" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border x:Name="SummaryTextCard" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource SectionCardStyle}">
+                                <StackPanel Spacing="12">
+                                    <TextBlock x:Name="SummaryTitleText" Style="{StaticResource SectionTitleStyle}" Text="Current summary" />
+                                    <Border Style="{StaticResource InsetCardStyle}">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock x:Name="SummaryStorageCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Storage and worker" />
+                                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding StorageSummaryText}" TextWrapping="WrapWholeWords" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource InsetCardStyle}">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock x:Name="SummaryRequestDefaultsCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Request defaults" />
+                                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding RequestDefaultsSummaryText}" TextWrapping="WrapWholeWords" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource InsetCardStyle}">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock x:Name="SummaryGroundedAiCaptionText" Style="{StaticResource CaptionLabelStyle}" Text="Grounded AI" />
+                                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding GroundedAiSummaryText}" TextWrapping="WrapWholeWords" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </TabViewItem>
+            </TabView>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

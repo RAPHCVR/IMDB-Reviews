@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Page
+    x:Class="ImdbAiDesktop.Pages.LibraryPage"
+    x:Name="RootPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:localization="using:ImdbAiDesktop.Core.Localization"
+    xmlns:viewModels="using:ImdbAiDesktop.ViewModels"
+    mc:Ignorable="d">
+    <Page.Resources>
+        <Style x:Key="SearchResultListViewItemStyle" BasedOn="{StaticResource RoundedCardListViewItemStyle}" TargetType="ListViewItem">
+            <Setter Property="CornerRadius" Value="20" />
+        </Style>
+    </Page.Resources>
+    <Grid Background="Transparent">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Padding="24,24,24,12" Spacing="8">
+            <InfoBar x:Name="StatusBar" IsClosable="True" IsOpen="False" Severity="Informational" />
+
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel MaxWidth="780" Spacing="6">
+                    <TextBlock x:Name="HeaderTitleText" Style="{StaticResource HeroTitleStyle}" Text="Discover, Compare, Import" />
+                    <TextBlock
+                        x:Name="HeaderDescriptionText"
+                        Style="{StaticResource MutedTextStyle}"
+                        Text="Use remote IMDb discovery when you are still scouting titles, then switch to the local library when you want rating-aware review search and imported evidence." />
+                </StackPanel>
+                <ProgressRing Grid.Column="1" IsActive="{Binding IsBusy}" />
+            </Grid>
+        </StackPanel>
+
+        <Grid x:Name="WorkspaceGrid" Grid.Row="1" Margin="24,0,24,24" MinHeight="0" ColumnSpacing="16" RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition x:Name="SearchPaneRowDefinition" Height="Auto" />
+                <RowDefinition x:Name="ResultsPaneRowDefinition" Height="*" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="SearchPaneColumnDefinition" Width="*" />
+                <ColumnDefinition x:Name="ResultsPaneColumnDefinition" Width="0" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="SearchPane" Grid.Row="0" Grid.Column="0" MinHeight="0" PointerWheelChanged="SearchPane_PointerWheelChanged" Style="{StaticResource SectionCardStyle}" VerticalAlignment="Top">
+                <ScrollViewer
+                    x:Name="SearchPaneScrollViewer"
+                    MinHeight="0"
+                    HorizontalScrollBarVisibility="Disabled"
+                    Padding="0,0,12,0"
+                    VerticalScrollBarVisibility="Visible"
+                    VerticalScrollMode="Enabled">
+                    <StackPanel Spacing="12">
+                        <Grid x:Name="SearchCommandGrid" ColumnSpacing="10" RowSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="SearchCommandColumn0" Width="*" />
+                            <ColumnDefinition x:Name="SearchCommandColumn1" Width="164" />
+                            <ColumnDefinition x:Name="SearchCommandColumn2" Width="Auto" />
+                            <ColumnDefinition x:Name="SearchCommandColumn3" Width="Auto" />
+                            <ColumnDefinition x:Name="SearchCommandColumn4" Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition x:Name="SearchCommandRow0" Height="Auto" />
+                            <RowDefinition x:Name="SearchCommandRow1" Height="Auto" />
+                            <RowDefinition x:Name="SearchCommandRow2" Height="Auto" />
+                            <RowDefinition x:Name="SearchCommandRow3" Height="Auto" />
+                            <RowDefinition x:Name="SearchCommandRow4" Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <AutoSuggestBox
+                            x:Name="SearchBox"
+                            Grid.Column="0"
+                            AutomationProperties.Name="Search query"
+                            PlaceholderText="Search a title, franchise, or topic"
+                            QuerySubmitted="SearchBox_QuerySubmitted"
+                            Text="{Binding SearchText, Mode=TwoWay}" />
+
+                        <ComboBox
+                            x:Name="SearchModeBox"
+                            Grid.Column="1"
+                            AutomationProperties.Name="Search mode"
+                            HorizontalAlignment="Stretch"
+                            SelectionChanged="SearchModeBox_SelectionChanged">
+                            <ComboBoxItem Content="Discover" />
+                            <ComboBoxItem Content="Library" />
+                        </ComboBox>
+
+                        <Button
+                            x:Name="RunSearchButton"
+                            Grid.Column="2"
+                            AccessKey="S"
+                            AutomationProperties.Name="Run search"
+                            Click="RunSearch_Click"
+                            Content="Search"
+                            HorizontalAlignment="Stretch"
+                            Style="{StaticResource AccentButtonStyle}" />
+
+                        <Button
+                            x:Name="ResetFiltersButton"
+                            Grid.Column="3"
+                            AccessKey="R"
+                            AutomationProperties.Name="Reset search filters"
+                            Click="ResetFilters_Click"
+                            Content="Reset"
+                            HorizontalAlignment="Stretch" />
+
+                        <ToggleButton
+                            x:Name="AdvancedFiltersToggleButton"
+                            Grid.Column="4"
+                            AutomationProperties.Name="Show advanced filters"
+                            Checked="AdvancedFiltersToggleButton_Checked"
+                            Content="More filters"
+                            HorizontalAlignment="Stretch"
+                            Unchecked="AdvancedFiltersToggleButton_Unchecked" />
+                        </Grid>
+
+                        <Border x:Name="AdvancedFiltersPanel" Style="{StaticResource InsetCardStyle}" Visibility="Collapsed">
+                            <StackPanel Spacing="14">
+                                <TextBlock x:Name="AdvancedFiltersTitleText" Style="{StaticResource SectionTitleStyle}" Text="Advanced Filters" />
+                                <TextBlock
+                                    x:Name="AdvancedFiltersDescriptionText"
+                                    Style="{StaticResource MutedTextStyle}"
+                                    Text="Chart and title type are guided because IMDb uses a fixed vocabulary. Library mode also understands the review keyword filter." />
+
+                                <Grid x:Name="QuickFiltersGrid" ColumnSpacing="12" RowSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <ComboBox
+                                        x:Name="GenreBox"
+                                        Grid.Column="0"
+                                        Header="Genre"
+                                        SelectedIndex="0"
+                                        SelectedValue="{Binding Genre, Mode=TwoWay}"
+                                        SelectedValuePath="Tag">
+                                        <ComboBoxItem Content="Any genre" Tag="" />
+                                        <ComboBoxItem Content="Action" Tag="Action" />
+                                        <ComboBoxItem Content="Adventure" Tag="Adventure" />
+                                        <ComboBoxItem Content="Animation" Tag="Animation" />
+                                        <ComboBoxItem Content="Comedy" Tag="Comedy" />
+                                        <ComboBoxItem Content="Crime" Tag="Crime" />
+                                        <ComboBoxItem Content="Documentary" Tag="Documentary" />
+                                        <ComboBoxItem Content="Drama" Tag="Drama" />
+                                        <ComboBoxItem Content="Fantasy" Tag="Fantasy" />
+                                        <ComboBoxItem Content="Horror" Tag="Horror" />
+                                        <ComboBoxItem Content="Mystery" Tag="Mystery" />
+                                        <ComboBoxItem Content="Romance" Tag="Romance" />
+                                        <ComboBoxItem Content="Sci-Fi" Tag="Sci-Fi" />
+                                        <ComboBoxItem Content="Thriller" Tag="Thriller" />
+                                    </ComboBox>
+
+                                    <ComboBox
+                                        x:Name="TitleTypeBox"
+                                        Grid.Column="1"
+                                        Header="Title type"
+                                        SelectedIndex="0"
+                                        SelectedValue="{Binding TitleType, Mode=TwoWay}"
+                                        SelectedValuePath="Tag">
+                                        <ComboBoxItem Content="Any type" Tag="" />
+                                        <ComboBoxItem Content="Movie" Tag="movie" />
+                                        <ComboBoxItem Content="TV series" Tag="tvSeries" />
+                                        <ComboBoxItem Content="TV mini-series" Tag="tvMiniSeries" />
+                                        <ComboBoxItem Content="TV episode" Tag="tvEpisode" />
+                                        <ComboBoxItem Content="TV movie" Tag="tvMovie" />
+                                        <ComboBoxItem Content="Short" Tag="short" />
+                                        <ComboBoxItem Content="Video game" Tag="videoGame" />
+                                    </ComboBox>
+
+                                    <ComboBox
+                                        x:Name="ChartBox"
+                                        Grid.Column="2"
+                                        Header="Chart"
+                                        SelectedIndex="0"
+                                        SelectedValue="{Binding Chart, Mode=TwoWay}"
+                                        SelectedValuePath="Tag">
+                                        <ComboBoxItem Content="Any chart" Tag="" />
+                                        <ComboBoxItem Content="Top rated movies" Tag="top" />
+                                        <ComboBoxItem Content="Top rated TV shows" Tag="toptv" />
+                                        <ComboBoxItem Content="Lowest rated movies" Tag="bottom" />
+                                        <ComboBoxItem Content="Most popular movies" Tag="moviemeter" />
+                                        <ComboBoxItem Content="Most popular TV shows" Tag="tvmeter" />
+                                    </ComboBox>
+                                </Grid>
+
+                                <Grid x:Name="RangeFiltersGrid" ColumnSpacing="12" RowSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBox x:Name="MinYearBox" Grid.Column="0" Header="Min year" AutomationProperties.Name="Minimum year filter" PlaceholderText="1990" Text="{Binding MinYearText, Mode=TwoWay}" />
+                                    <TextBox x:Name="MaxYearBox" Grid.Column="1" Header="Max year" AutomationProperties.Name="Maximum year filter" PlaceholderText="2026" Text="{Binding MaxYearText, Mode=TwoWay}" />
+                                    <TextBox x:Name="MinRatingBox" Grid.Column="2" Header="Min IMDb rating" AutomationProperties.Name="Minimum rating filter" PlaceholderText="7.5" Text="{Binding MinRatingText, Mode=TwoWay}" />
+                                    <TextBox x:Name="MaxRatingBox" Grid.Column="3" Header="Max IMDb rating" AutomationProperties.Name="Maximum rating filter" PlaceholderText="10.0" Text="{Binding MaxRatingText, Mode=TwoWay}" />
+                                </Grid>
+
+                                <TextBox
+                                    x:Name="ReviewKeywordBox"
+                                    AutomationProperties.Name="Review keyword filter"
+                                    Header="Review keyword"
+                                    PlaceholderText="Use only in library mode"
+                                    Text="{Binding ReviewKeywordText, Mode=TwoWay}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <Border x:Name="ResultsPane" Grid.Row="1" Grid.Column="0" MinHeight="0" Style="{StaticResource SectionCardStyle}">
+                <Grid RowSpacing="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock x:Name="ResultsTitleText" Grid.Row="0" Style="{StaticResource SectionTitleStyle}" Text="Results" />
+                    <TextBlock
+                        x:Name="ResultsSummaryText"
+                        Grid.Row="1"
+                        MaxLines="2"
+                        Style="{StaticResource MutedTextStyle}"
+                        Text="{Binding StatusMessage}"
+                        TextWrapping="WrapWholeWords" />
+
+                    <Border Grid.Row="2" x:Name="EmptyStateBorder" Padding="18" Style="{StaticResource InsetCardStyle}" Visibility="Collapsed">
+                        <TextBlock x:Name="EmptyStateText" TextWrapping="WrapWholeWords" />
+                    </Border>
+
+                    <ListView
+                        x:Name="ResultsListView"
+                        Grid.Row="2"
+                        MinHeight="0"
+                        AutomationProperties.Name="Search results"
+                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                        ScrollViewer.VerticalScrollBarVisibility="Visible"
+                        ItemsSource="{Binding Results}"
+                        SelectedItem="{Binding SelectedResult, Mode=TwoWay}"
+                        SelectionMode="Single"
+                        IsItemClickEnabled="False">
+                        <ListView.ItemContainerStyle>
+                            <Style BasedOn="{StaticResource SearchResultListViewItemStyle}" TargetType="ListViewItem" />
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="viewModels:SearchResultItem">
+                                <Border Padding="14" Style="{StaticResource ListItemCardStyle}">
+                                    <Grid ColumnSpacing="14" RowSpacing="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="84" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <Border
+                                            Grid.Column="0"
+                                            Grid.Row="0"
+                                            Grid.RowSpan="3"
+                                            Width="84"
+                                            Height="122"
+                                            CornerRadius="14"
+                                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="1">
+                                            <Image Source="{Binding ImageUrl}" Stretch="UniformToFill" />
+                                        </Border>
+
+                                        <StackPanel Grid.Column="1" Grid.Row="0" Spacing="6">
+                                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding DisplayName}" TextWrapping="WrapWholeWords" />
+                                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding Subtitle}" TextWrapping="WrapWholeWords" />
+                                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding GenresLine}" TextWrapping="WrapWholeWords" />
+                                            <TextBlock MaxLines="3" Text="{Binding Description}" TextWrapping="WrapWholeWords" />
+                                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding ChartLine}" TextWrapping="WrapWholeWords" />
+                                        </StackPanel>
+
+                                        <Grid Grid.Column="1" Grid.Row="1" ColumnSpacing="10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0" MinHeight="0" Padding="10" Style="{StaticResource InsetCardStyle}">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Style="{StaticResource CaptionLabelStyle}" Text="{x:Bind localization:AppTextBinding.Current.LibraryRatingMetricCaption, Mode=OneWay}" />
+                                                    <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding RatingMetricText}" />
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Border Grid.Column="1" MinHeight="0" Padding="10" Style="{StaticResource InsetCardStyle}">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Style="{StaticResource CaptionLabelStyle}" Text="{x:Bind localization:AppTextBinding.Current.LibraryVotesMetricCaption, Mode=OneWay}" />
+                                                    <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding VotesMetricText}" />
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Border Grid.Column="2" MinHeight="0" Padding="10" Style="{StaticResource InsetCardStyle}">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Style="{StaticResource CaptionLabelStyle}" Text="{Binding ReviewMetricLabelText}" />
+                                                    <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding ReviewsMetricText}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+
+                                        <StackPanel Grid.Column="1" Grid.Row="2" Spacing="8">
+                                            <TextBlock Style="{StaticResource CaptionLabelStyle}" Text="{Binding ImportStateText}" TextWrapping="WrapWholeWords" />
+                                            <TextBlock Style="{StaticResource MutedTextStyle}" Text="{Binding ReviewMetricDetailText}" TextWrapping="WrapWholeWords" />
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <Button Click="OpenImdbResult_Click" Content="{x:Bind localization:AppTextBinding.Current.LibraryImdbButton, Mode=OneWay}" />
+                                                <SplitButton
+                                                    Click="ImportResult_Click"
+                                                    Content="{x:Bind localization:AppTextBinding.Current.LibraryImportButton, Mode=OneWay}"
+                                                    IsEnabled="{Binding IsInLibrary, Converter={StaticResource InverseBooleanConverter}}"
+                                                    Visibility="{Binding ImportActionVisibility}">
+                                                    <SplitButton.Flyout>
+                                                        <MenuFlyout>
+                                                            <MenuFlyoutItem Click="ImportQuickPreset_Click" Tag="{x:Bind Id}" Text="{x:Bind localization:AppTextBinding.Current.LibraryImportQuickPreset, Mode=OneWay}" />
+                                                            <MenuFlyoutItem Click="ImportDeepPreset_Click" Tag="{x:Bind Id}" Text="{x:Bind localization:AppTextBinding.Current.LibraryImportDeepPreset, Mode=OneWay}" />
+                                                            <MenuFlyoutItem Click="ImportAllPreset_Click" Tag="{x:Bind Id}" Text="{x:Bind localization:AppTextBinding.Current.LibraryImportAllPreset, Mode=OneWay}" />
+                                                        </MenuFlyout>
+                                                    </SplitButton.Flyout>
+                                                </SplitButton>
+                                                <Button Click="OpenResult_Click" Content="{x:Bind localization:AppTextBinding.Current.LibraryOpenDetailsButton, Mode=OneWay}" IsEnabled="{Binding CanOpenLocalDetails}" Visibility="{Binding LocalActionVisibility}" />
+                                                <Button Click="RemoveLocalData_Click" Content="{x:Bind localization:AppTextBinding.Current.LibraryRemoveLocalButton, Mode=OneWay}" IsEnabled="{Binding CanDeleteLocalData}" Visibility="{Binding LocalActionVisibility}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

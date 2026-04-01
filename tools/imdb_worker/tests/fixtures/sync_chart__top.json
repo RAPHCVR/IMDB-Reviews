@@ -1,0 +1,151 @@
+{
+  "data": {
+    "chartTitles": {
+      "edges": [
+        {
+          "currentRank": 16,
+          "node": {
+            "id": "tt0133093",
+            "titleText": {
+              "text": "The Matrix"
+            },
+            "originalTitleText": {
+              "text": "The Matrix"
+            },
+            "titleType": {
+              "id": "movie",
+              "text": "movie",
+              "canHaveEpisodes": false
+            },
+            "primaryImage": {
+              "url": "https://example.test/matrix.jpg",
+              "width": 1000,
+              "height": 1500,
+              "caption": {
+                "plainText": "The Matrix poster"
+              }
+            },
+            "releaseYear": {
+              "year": 1999,
+              "endYear": null
+            },
+            "releaseDate": {
+              "day": 31,
+              "month": 3,
+              "year": 1999
+            },
+            "ratingsSummary": {
+              "aggregateRating": 8.7,
+              "voteCount": 2100000
+            },
+            "runtime": {
+              "seconds": 8160
+            },
+            "certificate": {
+              "rating": "R"
+            },
+            "titleGenres": {
+              "genres": [
+                {
+                  "genre": {
+                    "text": "Action"
+                  }
+                },
+                {
+                  "genre": {
+                    "text": "Sci-Fi"
+                  }
+                }
+              ]
+            },
+            "plot": {
+              "plotText": {
+                "plainText": "A hacker learns the truth about reality."
+              }
+            },
+            "latestTrailer": {
+              "id": "vi0001"
+            },
+            "productionStatus": {
+              "currentProductionStage": {
+                "id": "released",
+                "text": "Released"
+              }
+            }
+          }
+        },
+        {
+          "currentRank": 1,
+          "node": {
+            "id": "tt0111161",
+            "titleText": {
+              "text": "The Shawshank Redemption"
+            },
+            "originalTitleText": {
+              "text": "The Shawshank Redemption"
+            },
+            "titleType": {
+              "id": "movie",
+              "text": "movie",
+              "canHaveEpisodes": false
+            },
+            "primaryImage": {
+              "url": "https://example.test/shawshank.jpg",
+              "width": 1000,
+              "height": 1500,
+              "caption": {
+                "plainText": "The Shawshank Redemption poster"
+              }
+            },
+            "releaseYear": {
+              "year": 1994,
+              "endYear": null
+            },
+            "releaseDate": {
+              "day": 14,
+              "month": 10,
+              "year": 1994
+            },
+            "ratingsSummary": {
+              "aggregateRating": 9.3,
+              "voteCount": 2800000
+            },
+            "runtime": {
+              "seconds": 8520
+            },
+            "certificate": {
+              "rating": "R"
+            },
+            "titleGenres": {
+              "genres": [
+                {
+                  "genre": {
+                    "text": "Drama"
+                  }
+                }
+              ]
+            },
+            "plot": {
+              "plotText": {
+                "plainText": "Hope inside prison walls."
+              }
+            },
+            "latestTrailer": {
+              "id": "vi0002"
+            },
+            "productionStatus": {
+              "currentProductionStage": {
+                "id": "released",
+                "text": "Released"
+              }
+            }
+          }
+        }
+      ],
+      "pageInfo": {
+        "endCursor": null,
+        "hasNextPage": false
+      }
+    }
+  }
+}

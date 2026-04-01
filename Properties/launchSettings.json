@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "ImdbAiDesktop (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "ImdbAiDesktop (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
